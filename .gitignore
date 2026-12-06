@@ -1,0 +1,21 @@
+# Sensitive files
+
+/esp32code.txt
+/README.md
+
+# Database
+
+/database/
+
+# Environment files and certificates
+
+.env
+.env.\*
+_.pem
+_.key
+\*.crt
+
+# Local files
+
+node_modules/
+.vscode/
