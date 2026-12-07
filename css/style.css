@@ -491,3 +491,13 @@ footer {
 .mode-panel .hint {margin-bottom:0}
 .reset-action {margin-top:12px;width:100%}
 @media(max-width:420px){.mode-buttons{grid-template-columns:1fr}}
+
+/* Live motor indicator: only fresh ESP32 telemetry is treated as current. */
+.motor-indicator { display: inline-flex; align-items: center; gap: 9px; align-self: flex-start; border-radius: 999px; padding: 8px 12px; font-size: .76rem; font-weight: 800; letter-spacing: .025em; }
+.motor-indicator .motor-dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; flex: none; }
+.motor-indicator.running { background: #d9f6e5; color: #116b3c; }
+.motor-indicator.stopped { background: #e9eeec; color: #4c6358; }
+.motor-indicator.unknown { background: #fff1d9; color: #996015; }
+.motor-indicator.running .motor-dot { animation: motor-pulse 1.6s ease-in-out infinite; }
+@keyframes motor-pulse { 50% { opacity: .4; transform: scale(.8); } }
+@media (prefers-reduced-motion: reduce) { .motor-indicator.running .motor-dot { animation: none; } }

@@ -121,6 +121,14 @@
     el.textContent = label;
     el.className = "pill " + cls;
   }
+  function updateMotorIndicator() {
+    const live = !!mq?.connected && !!lastTelemetryAt && Date.now() - lastTelemetryAt <= 12000;
+    const indicator = $("motorIndicator");
+    const label = $("motorIndicatorText");
+    indicator.className = "motor-indicator " + (!live ? "unknown" : lastMotor === "ON" ? "running" : "stopped");
+    label.textContent = !live ? "STATUS UNKNOWN" : lastMotor === "ON" ? "MOTOR RUNNING" : "MOTOR STOPPED";
+    $("motorState").textContent = !live ? "Unknown" : lastMotor === "ON" ? "Running" : "Stopped";
+  }
   function disconnect() {
     if (mq) {
       mq.end(true);
@@ -130,6 +138,7 @@
     badge("mqttBadge", "Broker disconnected", "neutral");
     $("brokerText").textContent = "Disconnected";
     updateModeControls();
+    updateMotorIndicator();
   }
   $("mqttForm").onsubmit = (e) => {
     e.preventDefault();
@@ -154,6 +163,7 @@
       mq.on("connect", () => {
         badge("mqttBadge", "Broker connected", "good");
         $("brokerText").textContent = "Connected";
+        updateMotorIndicator();
         mq.subscribe(
           [cfg.topics.status, cfg.topics.events],
           { qos: 0 },
@@ -167,11 +177,13 @@
       mq.on("error", (err) => {
         badge("mqttBadge", "Connection error", "bad");
         $("brokerText").textContent = "Error";
+        updateMotorIndicator();
         console.warn("MQTT:", err.message);
       });
       mq.on("close", () => {
         badge("mqttBadge", "Broker disconnected", "neutral");
         $("brokerText").textContent = "Disconnected";
+        updateMotorIndicator();
       });
       $("mqttPassword").value = "";
     } catch (err) {
@@ -207,7 +219,7 @@
     lastLockout = d.lockout === true;
     lastMode = d.mode === "manual" || d.mode === "auto" ? d.mode : null;
     updateModeControls();
-    $("motorState").textContent = lastMotor === "ON" ? "Running" : "Idle";
+    updateMotorIndicator();
     $("lockoutValue").textContent = lastLockout ? "Active" : "No";
     $("lockoutState").textContent = lastLockout
       ? "Safety lockout active"
@@ -293,7 +305,7 @@
       : auto ? "Automatic: the ESP32 uses the ultrasonic sensor to control the relay."
       : "Waiting for firmware that reports its operating mode.";
   }
-  setInterval(updateModeControls, 1500);
+  setInterval(() => { updateModeControls(); updateMotorIndicator(); }, 1500);
   function sendCommand(cmd) {
     if (!mq?.connected) return toast("Connect to EMQX first.");
     if (!lastTelemetryAt || Date.now() - lastTelemetryAt > 12000)
